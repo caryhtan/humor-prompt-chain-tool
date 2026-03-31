@@ -5,21 +5,21 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
 
 const cards = [
-  { href: "/admin/users", title: "Users", description: "Read profiles" },
-  { href: "/admin/images", title: "Images", description: "Create, read, update, delete images" },
-  { href: "/admin/captions", title: "Captions", description: "Read captions" },
-  { href: "/admin/humor-flavors", title: "Humor Flavors", description: "Read humor flavors" },
-  { href: "/admin/humor-flavor-steps", title: "Humor Flavor Steps", description: "Read humor flavor steps" },
-  { href: "/admin/humor-mix", title: "Humor Mix", description: "Read and update humor mix" },
-  { href: "/admin/caption-requests", title: "Caption Requests", description: "Read caption requests" },
-  { href: "/admin/llm-prompt-chains", title: "LLM Prompt Chains", description: "Read llm prompt chains" },
-  { href: "/admin/llm-model-responses", title: "LLM Responses", description: "Read llm responses" },
-  { href: "/admin/terms", title: "Terms", description: "Create, read, update, delete terms" },
-  { href: "/admin/caption-examples", title: "Caption Examples", description: "Create, read, update, delete caption examples" },
-  { href: "/admin/llm-models", title: "LLM Models", description: "Create, read, update, delete llm models" },
-  { href: "/admin/llm-providers", title: "LLM Providers", description: "Create, read, update, delete llm providers" },
-  { href: "/admin/allowed-signup-domains", title: "Allowed Signup Domains", description: "Create, read, update, delete allowed signup domains" },
-  { href: "/admin/whitelist-email-addresses", title: "Whitelisted Emails", description: "Create, read, update, delete whitelisted e-mail addresses" },
+  {
+    href: "/admin/humor-flavors",
+    title: "Humor Flavors",
+    description: "Create, update, and delete humor flavors",
+  },
+  {
+    href: "/admin/humor-flavor-steps",
+    title: "Humor Flavor Steps",
+    description: "Create, update, delete, and reorder humor flavor steps",
+  },
+  {
+    href: "/admin/humor-mix",
+    title: "Humor Mix",
+    description: "Read and update humor mix",
+  },
 ];
 
 export default function AdminPage() {
@@ -34,7 +34,7 @@ export default function AdminPage() {
     <main className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-bold">Humor Admin Dashboard</h1>
+          <h1 className="text-4xl font-bold">Prompt Chain Tool</h1>
           <button
             onClick={handleLogout}
             className="bg-black text-white px-4 py-2 rounded-xl"
