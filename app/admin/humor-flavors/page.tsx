@@ -12,6 +12,8 @@ type HumorFlavor = {
   slug: string | null;
 };
 
+type HumorFlavorStep = any;
+
 export default function HumorFlavorsPage() {
   const [rows, setRows] = useState<HumorFlavor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,6 +119,99 @@ export default function HumorFlavorsPage() {
     }
   }
 
+  async function handleDuplicate(row: HumorFlavor) {
+    const newSlugName = window.prompt("Enter new unique slug name:");
+
+    if (!newSlugName || !newSlugName.trim()) return;
+
+    const trimmedSlug = newSlugName.trim();
+
+    const { data: existing, error: existingError } = await supabase
+      .from("humor_flavors")
+      .select("id")
+      .eq("slug", trimmedSlug)
+      .maybeSingle();
+
+    console.log("check existing duplicate slug error =", existingError);
+
+    if (existing) {
+      alert("Slug already exists. Please choose a unique slug.");
+      return;
+    }
+
+    const { data: userData } = await supabase.auth.getUser();
+    const userId = userData?.user?.id;
+
+    const { data: newFlavor, error: createError } = await supabase
+      .from("humor_flavors")
+      .insert([
+        {
+          slug: trimmedSlug,
+          description: row.description,
+          created_by_user_id: userId,
+          modified_by_user_id: userId,
+        },
+      ])
+      .select("id")
+      .single();
+
+    console.log("duplicate create humor_flavor error =", createError);
+
+    if (createError || !newFlavor) {
+      alert("Could not duplicate humor flavor.");
+      return;
+    }
+
+    const { data: steps, error: stepsError } = await supabase
+    .from("humor_flavor_steps")
+    .select("*")
+    .eq("humor_flavor_id", row.id)
+    .order("order_by", { ascending: true });
+  
+  console.log("original steps =", steps);
+  console.log("fetch original steps error =", stepsError);
+
+    if (stepsError) {
+      alert("New humor flavor was created, but steps could not be copied.");
+      loadRows();
+      return;
+    }
+
+    if (steps && steps.length > 0) {
+      const copiedSteps = steps.map((step: any) => ({
+        humor_flavor_id: newFlavor.id,
+        order_by: step.order_by,
+        llm_system_prompt: step.llm_system_prompt,
+        llm_user_prompt: step.llm_user_prompt,
+        description: step.description,
+        llm_input_type_id: step.llm_input_type_id,
+        llm_output_type_id: step.llm_output_type_id,
+        llm_model_id: step.llm_model_id,
+        humor_flavor_step_type_id: step.humor_flavor_step_type_id,
+        llm_temperature: step.llm_temperature,
+        created_by_user_id: userId,
+        modified_by_user_id: userId,
+      }));
+    
+      console.log("copiedSteps to insert =", copiedSteps);
+    
+      const { error: insertStepsError } = await supabase
+        .from("humor_flavor_steps")
+        .insert(copiedSteps);
+    
+      console.log("insert duplicated steps error =", insertStepsError);
+    
+      if (insertStepsError) {
+        alert("Humor flavor duplicated, but copying steps failed.");
+        loadRows();
+        return;
+      }
+    }
+
+    alert("Humor flavor duplicated successfully.");
+    loadRows();
+  }
+
   return (
     <main className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-6xl mx-auto">
@@ -210,13 +305,20 @@ export default function HumorFlavorsPage() {
                       Modified: {row.modified_datetime_utc ?? "-"}
                     </p>
 
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 flex-wrap">
                       <button
                         type="button"
                         onClick={() => startEdit(row)}
                         className="bg-blue-600 text-white px-4 py-2 rounded-xl"
                       >
                         Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDuplicate(row)}
+                        className="bg-green-600 text-white px-4 py-2 rounded-xl"
+                      >
+                        Duplicate
                       </button>
                       <button
                         type="button"
